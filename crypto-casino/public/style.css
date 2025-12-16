@@ -1,0 +1,24 @@
+body {
+  font-family: sans-serif;
+  background: #111;
+  color: #eee;
+  text-align: center;
+  margin-top: 40px;
+}
+
+input {
+  padding: 8px;
+  margin: 5px;
+  border: none;
+  border-radius: 4px;
+}
+
+button {
+  padding: 10px;
+  margin: 5px;
+  border: none;
+  background: #00cc66;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}

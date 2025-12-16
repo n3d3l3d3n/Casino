@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Crypto Casino - Eden (Coin Flip)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<script>
+  window.onload = function () {
+    const username = localStorage.getItem("username");
+    const balance = localStorage.getItem("balance") || "0";
+    if (username) document.getElementById("user-name").textContent = username;
+    document.getElementById("balance").textContent = parseFloat(balance).toFixed(4);
+  };
+</script>
+
+<body class="bg-green-900 text-white font-sans min-h-screen flex flex-col items-center">
+
+  <!-- Header -->
+  <header class="w-full p-4 bg-green-800 flex justify-between items-center shadow">
+    <h1 class="text-2xl font-bold">🌿 Eden - Coin Flip</h1>
+    <a href="lobby.html" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded">Retour au Lobby</a>
+  </header>
+
+  <!-- Main -->
+  <main class="w-full max-w-2xl bg-green-800 mt-10 p-6 rounded-2xl shadow-lg">
+    <h2 class="text-xl font-semibold mb-2">Bienvenue <span id="user-name" class="text-yellow-300">...</span> !</h2>
+    <p class="mb-4">💰 Solde : <span id="balance" class="text-green-300">0.0000</span> BTC</p>
+
+    <!-- Contrôles -->
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm">Mise (BTC) :</label>
+        <input type="number" id="betAmount" min="0.0001" step="0.0001" value="0.001"
+          class="w-full px-4 py-2 rounded bg-green-700 text-white" />
+      </div>
+
+      <div>
+        <label class="block text-sm">Choisis ton côté :</label>
+        <div class="flex gap-4">
+          <button onclick="chooseSide('pile')" id="btnPile"
+            class="w-1/2 bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 rounded">🌕 Pile</button>
+          <button onclick="chooseSide('face')" id="btnFace"
+            class="w-1/2 bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 rounded">🌑 Face</button>
+        </div>
+      </div>
+
+      <button onclick="flipCoin()"
+        class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded">Lancer la pièce</button>
+    </div>
+
+    <!-- Animation -->
+    <div id="coinAnimation" class="text-6xl text-center my-6 hidden">🪙</div>
+
+    <!-- Résultat -->
+    <div id="flipResult" class="text-center text-lg font-semibold text-yellow-400"></div>
+
+    <!-- Historique -->
+    <div class="mt-6">
+      <h3 class="text-lg font-semibold mb-2">📜 Historique des flips</h3>
+      <ul id="flipHistory"
+        class="max-h-48 overflow-y-auto border border-gray-600 p-2 rounded bg-green-700 text-sm space-y-1"></ul>
+    </div>
+  </main>
+
+  <!-- Script -->
+  <script>
+    let selectedSide = null;
+
+    function chooseSide(side) {
+      selectedSide = side;
+      document.getElementById("btnPile").classList.remove("bg-blue-700");
+      document.getElementById("btnFace").classList.remove("bg-blue-700");
+
+      document.getElementById("btnPile").classList.add("bg-gray-600");
+      document.getElementById("btnFace").classList.add("bg-gray-600");
+
+      document.getElementById("btn" + capitalize(side)).classList.remove("bg-gray-600");
+      document.getElementById("btn" + capitalize(side)).classList.add("bg-blue-700");
+    }
+
+    function flipCoin() {
+      const bet = parseFloat(document.getElementById("betAmount").value);
+      const balanceSpan = document.getElementById("balance");
+      const resultDiv = document.getElementById("flipResult");
+      const history = document.getElementById("flipHistory");
+      const anim = document.getElementById("coinAnimation");
+
+      if (!selectedSide) {
+        resultDiv.textContent = "Choisis Pile ou Face.";
+        return;
+      }
+      if (!bet || bet <= 0) {
+        resultDiv.textContent = "Entre une mise valide.";
+        return;
+      }
+
+      let balance = parseFloat(localStorage.getItem("balance") || "0");
+      if (balance < bet) {
+        resultDiv.textContent = "Solde insuffisant.";
+        return;
+      }
+
+      anim.classList.remove("hidden");
+      resultDiv.textContent = "";
+      anim.textContent = "🪙";
+
+      setTimeout(() => {
+        anim.classList.add("hidden");
+
+        const flip = Math.random() < 0.5 ? "pile" : "face";
+        const win = flip === selectedSide;
+
+        resultDiv.innerHTML = `Résultat : <strong>${flip.toUpperCase()}</strong><br>${win ? "✅ Tu gagnes !" : "❌ Tu perds..."}`;
+
+        // Historique
+        const li = document.createElement("li");
+        li.textContent = `${new Date().toLocaleTimeString()} → Choix: ${selectedSide}, Résultat: ${flip}, ${win ? "Gagné" : "Perdu"}`;
+        history.prepend(li);
+
+        // Balance
+        balance = balance + (win ? bet : -bet);
+        localStorage.setItem("balance", balance.toFixed(4));
+        balanceSpan.textContent = balance.toFixed(4);
+      }, 1200);
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lobby - Crypto Casino</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-gray-900 via-black to-gray-800 min-h-screen flex items-center justify-center p-4">
+
+  <div class="w-full max-w-2xl bg-gray-950 rounded-2xl shadow-xl p-8 text-white space-y-6 border border-gray-800">
+    <div class="text-center">
+      <div class="text-4xl mb-2">🎰</div>
+      <h1 class="text-2xl font-bold">Bienvenue au Crypto Casino</h1>
+      <p class="text-sm text-gray-400">Choisissez un jeu et amusez-vous !</p>
+    </div>
+
+    <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 space-y-2 text-sm">
+      <p><strong>👤 Utilisateur :</strong> <span id="user-name">Chargement...</span></p>
+      <p><strong>💰 Solde :</strong> <span id="balance">0 BTC</span></p>
+      <script src="/js/lobby.js"></script>
+    </div>
+
+    <div class="space-y-4">
+      <h2 class="text-lg font-semibold">🎮 Jeux disponibles</h2>
+      <ul class="space-y-2">
+        <li>
+          <a href="/game.html" class="block bg-purple-800 hover:bg-purple-700 rounded-xl px-4 py-2 transition duration text-center">
+            🎲 Dice
+          </a>
+        </li>
+        <li>
+          <a href="/keno.html" class="block bg-blue-800 hover:bg-gray-700 p6 rounded-xl px-4 py-2 transition duration text-center">
+            🎯 Keno
+          </a>
+        </li>
+        <li>
+          <!-- Jeu Eden / Coin Flip -->
+<a href="eden.html" class="block bg-green-700 hover:bg-green-500 p-6 rounded-xl shadow hover:scale-105 transition text-center">
+  🌿 Eden
+</a>
+
+
+        </li>
+      </ul>
+    </div>
+
+    <div class="text-center">
+      <button id="logout"
+        class="w-full py-2 rounded-xl bg-red-600 hover:bg-red-700 font-semibold transition duration-200">
+        🚪 Déconnexion
+      </button>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      fetch('/api/user', { credentials: 'include' })
+        .then(res => {
+          if (!res.ok) throw new Error("Non connecté");
+          return res.json();
+        })
+        .then(data => {
+          document.getElementById('username').textContent = data.username;
+          document.getElementById('balance').textContent = `${data.balance} BTC`;
+        })
+        .catch(() => {
+          window.location.href = '/login.html';
+        });
+
+      });
+    });
+  </script>
+</body>
+</html>

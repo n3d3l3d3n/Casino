@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎯 Keno - Crypto Casino</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-black to-gray-800 min-h-screen flex items-center justify-center p-4">
+
+  <div class="w-full max-w-3xl bg-gray-950 rounded-2xl shadow-xl p-8 text-white space-y-6 border border-gray-800">
+    <div class="text-center">
+      <div class="text-4xl mb-2">🎯</div>
+      <h1 class="text-2xl font-bold">Jeu de Keno</h1>
+      <p class="text-sm text-gray-400">Choisissez vos numéros et tentez votre chance !</p>
+    </div>
+
+    <div id="keno-section" class="space-y-4">
+      <div>
+        <label class="block mb-2 font-semibold">Nombre de numéros à sélectionner :</label>
+        <select id="numberCount" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2">
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="15">15</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block mb-2 font-semibold">Mise (BTC) :</label>
+        <input type="number" id="kenoBet" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2" min="0.0001" step="0.0001" value="0.001">
+      </div>
+
+      <div>
+        <label class="block mb-2 font-semibold">Seed client (provably fair):</label>
+        <input type="text" id="clientSeed" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2" placeholder="Ex: monSeedSecret123">
+      </div>
+
+      <div>
+        <h2 class="font-semibold mb-2">Choisissez vos numéros (1 à 40)</h2>
+        <div id="kenoGrid" class="grid grid-cols-8 gap-2"></div>
+      </div>
+
+      <div class="flex justify-center">
+        <button onclick="playKeno()" class="bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-2 px-6 rounded-xl">Lancer le tirage 🎯</button>
+      </div>
+
+      <div id="kenoResult" class="mt-4 text-center"></div>
+    </div>
+  </div>
+
+  <script>
+    const grid = document.getElementById('kenoGrid');
+    const selected = new Set();
+
+    for (let i = 1; i <= 40; i++) {
+      const btn = document.createElement('button');
+      btn.textContent = i;
+      btn.className = 'bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded text-sm';
+      btn.onclick = () => {
+        const count = parseInt(document.getElementById('numberCount').value);
+        if (selected.has(i)) {
+          selected.delete(i);
+          btn.classList.remove('bg-yellow-500', 'text-black');
+        } else if (selected.size < count) {
+          selected.add(i);
+          btn.classList.add('bg-yellow-500', 'text-black');
+        }
+      };
+      grid.appendChild(btn);
+    }
+
+    async function playKeno() {
+      const bet = parseFloat(document.getElementById('kenoBet').value);
+      const clientSeed = document.getElementById('clientSeed').value.trim();
+      const resultDiv = document.getElementById('kenoResult');
+
+      if (selected.size === 0 || isNaN(bet) || bet <= 0 || !clientSeed) {
+        resultDiv.textContent = '❌ Veuillez sélectionner vos numéros, une mise et un seed';
+        return;
+      }
+
+      const response = await fetch('/play-keno', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          selectedNumbers: Array.from(selected),
+          betAmount: bet,
+          clientSeed
+        })
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        resultDiv.innerHTML = `
+          🎯 Tirage : ${data.draw.join(', ')}<br>
+          ✅ Touchés : ${data.hits.join(', ')} (${data.hits.length})<br>
+          💰 Gain : ${data.payout} BTC<br>
+          🔒 Hash vérifiable : <code>${data.combinedHash}</code><br>
+          🔐 ServerSeed : ${data.serverSeed}<br>
+          🔑 ClientSeed : ${data.clientSeed}
+        `;
+      } else {
+        resultDiv.textContent = '❌ Erreur : ' + (data.error || 'inconnue');
+      }
+    }
+  </script>
+</body>
+</html>
